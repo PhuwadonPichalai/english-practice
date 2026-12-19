@@ -1236,3 +1236,80 @@ html .opt.on .u-no, html .opt.on .glyph { background: var(--ac); color: var(--ac
 .sheet-body::-webkit-scrollbar-thumb { background: rgba(127, 127, 127, .35); border-radius: 99px; border: 2px solid var(--paper); }
 .sheet-body::-webkit-scrollbar-track { background: transparent; }
 @media (max-width: 600px) { .sheet-inner { max-height: 92vh; } }
+
+/* ================= Christmas (html.xmas, Dec 1 – Jan 6) ================= */
+.snow { position: fixed; inset: 0; width: 100vw; height: 100vh; pointer-events: none; z-index: 5; }
+body.in-session .snow { opacity: 0; transition: opacity .4s; }  /* don't distract while answering */
+.brand-mark { position: relative; }
+.santa-hat { position: absolute; width: 30px; left: -9px; top: -15px; transform: rotate(-18deg); filter: drop-shadow(0 2px 2px rgba(0,0,0,.25)); pointer-events: none; }
+
+/* string lights hanging under the top bar */
+.xmas-lights {
+  position: absolute; left: 0; right: 0; bottom: -14px; height: 18px; pointer-events: none;
+  display: flex; justify-content: space-around; overflow: hidden;
+  background: radial-gradient(ellipse 40px 10px at 50% -4px, transparent 9px, color-mix(in srgb, var(--ink) 35%, transparent) 9.5px, transparent 10.5px) 0 0 / 50px 14px repeat-x;
+}
+.xmas-lights i {
+  width: 7px; height: 11px; margin-top: 4px; border-radius: 50% 50% 45% 45%; flex: none;
+  background: var(--c); box-shadow: 0 0 8px 1px var(--c);
+  animation: twinkle 2s var(--d) ease-in-out infinite;
+}
+.xmas-lights i:nth-child(odd) { margin-top: 6px; }
+@keyframes twinkle { 0%, 100% { opacity: 1; } 50% { opacity: .35; box-shadow: 0 0 2px var(--c); } }
+@media (max-width: 600px) { .xmas-lights i:nth-child(n+21) { display: none; } }
+
+/* home banner */
+.xmas-banner {
+  display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px; align-items: center;
+  margin: 0 0 22px; padding: 14px; border-radius: 24px;
+  background: linear-gradient(120deg, color-mix(in srgb, #e63946 9%, var(--paper)), color-mix(in srgb, #2a9d5c 9%, var(--paper)));
+  border: 1px solid color-mix(in srgb, #e63946 25%, var(--line));
+  box-shadow: var(--sh-1);
+}
+.xmas-art { width: 100%; height: auto; display: block; border-radius: 16px; }
+.xa-star { transform-origin: 160px 45px; animation: starPulse 2.4s ease-in-out infinite; }
+@keyframes starPulse { 50% { transform: scale(1.12); filter: drop-shadow(0 0 6px #ffe48a); } }
+.xa-balls circle { animation: twinkle 2.6s ease-in-out infinite; }
+.xa-balls circle:nth-child(2n) { animation-delay: .9s; } .xa-balls circle:nth-child(3n) { animation-delay: 1.6s; }
+.xb-kicker { display: inline-block; font-size: 13px; font-weight: 600; color: #fff; background: #e63946; padding: 3px 12px; border-radius: 99px; }
+.xb-text h2 { font: 600 clamp(28px, 3.6vw, 38px)/1.1 var(--serif); margin: 10px 0 8px; }
+.xb-text p { margin: 0 0 16px; color: var(--muted); max-width: 46ch; }
+.xb-text p i { font-family: var(--serif); color: var(--ink); }
+.xb-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.btn.xb-go { background: #e63946; color: #fff; border-color: #e63946; box-shadow: 0 8px 20px -10px rgba(230, 57, 70, .8); }
+.btn.xb-go:hover { background: #d62f3c; }
+@media (max-width: 700px) {
+  .xmas-banner { grid-template-columns: 1fr; gap: 12px; }
+  .xb-text { padding: 0 6px 6px; }
+}
+
+/* special unit card */
+.unit-card.special-xmas { background: linear-gradient(150deg, color-mix(in srgb, #e63946 10%, var(--paper)), color-mix(in srgb, #2a9d5c 10%, var(--paper))) !important; border-color: color-mix(in srgb, #e63946 45%, var(--line)) !important; }
+.unit-card.special-xmas .u-no { background: #e63946; color: #fff; }
+
+/* patch notes dialog */
+.patch-sheet { width: min(560px, calc(100vw - 32px)); }
+.patch-hero { position: relative; padding: 16px 16px 0; }
+.patch-hero:not(.is-xmas) { min-height: 56px; }
+.patch-hero .xmas-art { border-radius: 16px; }
+.patch-x { position: absolute; top: 24px; right: 24px; background: rgba(255,255,255,.9) !important; color: #1c1e22 !important; }
+.patch-hero:not(.is-xmas) .patch-x { top: 14px; right: 16px; background: var(--soft) !important; color: var(--ink) !important; }
+.patch-ver { margin: 14px 0 2px; color: var(--muted); font-size: 13px; }
+.patch-body h2 { margin: 0 0 12px; font: 600 26px/1.2 var(--serif); }
+.patch-list { list-style: none; margin: 0 0 14px; padding: 0; display: grid; gap: 10px; }
+.patch-list li { display: grid; grid-template-columns: 36px 1fr; gap: 12px; align-items: center; line-height: 1.45; }
+.pi { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: color-mix(in srgb, var(--ac) 22%, var(--paper)); color: var(--ink); }
+html.xmas .patch-list li:nth-child(4n+1) .pi { background: color-mix(in srgb, #e63946 20%, var(--paper)); }
+html.xmas .patch-list li:nth-child(4n+2) .pi { background: color-mix(in srgb, #2a9d5c 22%, var(--paper)); }
+html.xmas .patch-list li:nth-child(4n+3) .pi { background: color-mix(in srgb, #f4c430 30%, var(--paper)); }
+.patch-old { border-top: 1px solid var(--line); padding-top: 10px; }
+.patch-old summary { cursor: pointer; font-weight: 600; color: var(--muted); padding: 4px 0; }
+.patch-prev { margin-top: 12px; }
+.patch-prev b { display: block; } .patch-prev small { color: var(--muted); }
+.patch-prev ul { margin: 6px 0 0; padding-left: 20px; color: var(--muted); font-size: 14px; display: grid; gap: 4px; }
+.patch-sheet .sheet-foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.footer .link-btn { margin: 0; font-size: 13px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .xmas-lights i, .xa-star, .xa-balls circle { animation: none; }
+}

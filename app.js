@@ -227,7 +227,7 @@
     const used = new Set();
     const list = ((window.UNITS || {})[l.id] || []).map((u, i) => {
       const words = u.words.trim().split(/\s+/).map((k) => byWord.get(k)).filter((w) => w && !used.has(w.word) && used.add(w.word));
-      return { id: l.id + "-" + (i + 1), level: l.id, no: i + 1, title: u.title, words };
+      return { id: l.id + "-" + (i + 1), level: l.id, no: i + 1, title: u.title, special: u.special || "", words };
     });
     const rest = poolFor(l.id).filter((w) => !used.has(w.word));
     if (rest.length) list.push({ id: l.id + "-" + (list.length + 1), level: l.id, no: list.length + 1, title: "คำอื่นๆ", words: rest });
@@ -244,7 +244,7 @@
     return { n, learned, mastered, fresh: n - learned };
   };
   // บทถัดไปที่ควรเรียน = บทแรกที่ยังมีคำที่ไม่เคยเรียน
-  const nextUnit = (level) => (UNITS[level] || []).find((u) => unitStats(u).fresh > 0) || null;
+  const nextUnit = (level) => (UNITS[level] || []).find((u) => !u.special && unitStats(u).fresh > 0) || null;
   const scopeName = (level, unit) => { const u = unitOf(unit); return u ? `${u.level} บทที่ ${u.no} ${u.title}` : `ระดับ ${levelName(level)}`; };
 
   // คำที่ตอบผิดบ่อย / ยังไม่ค่อยเห็น จะถูกสุ่มมาก่อน
@@ -455,7 +455,9 @@
     bad: () => tone([233, 175], 0.18, "triangle", 0.1, 0.06),
     combo: (c) => { const k = Math.pow(1.06, Math.min(c, 10)); tone([1320 * k, 1568 * k, 1976 * k], 0.09, "sine", 0.05, 0.035, 0.14); },
     // ผลลัพธ์
-    win: () => tone([523, 659, 784, 1047], 0.16, "sine", 0.09),
+    win: () => { tone([523, 659, 784, 1047], 0.16, "sine", 0.09); if (festiveOn()) sfx.jingle(0.38); },
+    // กระดิ่งเลื่อนหิมะ: โน้ตสูงสั่นถี่ๆ
+    jingle: (delay = 0) => { for (let i = 0; i < 7; i++) tone([2637 + (i % 2) * 300, 3136], 0.12, "triangle", 0.03, 0.018, delay + i * 0.055); },
     done: () => tone([523, 659, 784], 0.14, "sine", 0.1, 0.05),
     level: () => tone([523, 784, 1047, 1319, 1568], 0.18, "triangle", 0.08, 0.06),
     badge: () => { tone([1568, 2093, 2637], 0.22, "sine", 0.07, 0.04, 0.55); tone([784], 0.4, "triangle", 0, 0.03, 0.55); },
@@ -498,7 +500,7 @@
     const W = innerWidth, H = innerHeight;
     c.width = W * dpr; c.height = H * dpr;
     const x = c.getContext("2d"); x.scale(dpr, dpr);
-    const cols = ["#ffe45c", "#7cc4ff", "#ff8fa3", "#7fdca4", "#c9a7ff", "#ffb86b"];
+    const cols = festiveOn() ? ["#e63946", "#2a9d5c", "#f4c430", "#ffffff", "#e63946", "#7cc4ff"] : ["#ffe45c", "#7cc4ff", "#ff8fa3", "#7fdca4", "#c9a7ff", "#ffb86b"];
     const P = Array.from({ length: 140 }, () => ({
       x: W / 2 + (Math.random() - .5) * 120, y: H * .35,
       vx: (Math.random() - .5) * 14, vy: -Math.random() * 13 - 4,
@@ -605,6 +607,212 @@
     if (S && S.timer) { clearInterval(S.timer); S.timer = null; }
     if (canSpeak) speechSynthesis.cancel();
   }
+  // ================= เทศกาลคริสต์มาส =================
+  // เปิดอัตโนมัติ 1 ธ.ค. ถึง 6 ม.ค. ปิดได้ในหน้าตั้งค่า
+  const isXmasSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
+  const festiveOn = () => isXmasSeason() && data.settings.festive !== false;
+  const XMAS_UNIT = "A2-6";
+  const XMAS_ART = `<svg class="xmas-art" viewBox="0 0 320 190" role="img" aria-label="ต้นคริสต์มาสกับกล่องของขวัญกลางหิมะ">
+    <defs>
+      <linearGradient id="xsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2547"/><stop offset="1" stop-color="#23497e"/></linearGradient>
+      <linearGradient id="xtree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb36b"/><stop offset="1" stop-color="#1d7a46"/></linearGradient>
+      <radialGradient id="xglow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffe9a3" stop-opacity=".9"/><stop offset="1" stop-color="#ffe9a3" stop-opacity="0"/></radialGradient>
+    </defs>
+    <rect width="320" height="190" rx="18" fill="url(#xsky)"/>
+    <g fill="#fff" opacity=".85"><circle cx="24" cy="22" r="1.6"/><circle cx="62" cy="48" r="1.2"/><circle cx="96" cy="18" r="1.8"/><circle cx="250" cy="26" r="1.5"/><circle cx="288" cy="54" r="1.2"/><circle cx="214" cy="60" r="1"/><circle cx="40" cy="92" r="1.3"/><circle cx="300" cy="104" r="1.6"/><circle cx="270" cy="12" r="1"/><circle cx="130" cy="40" r="1"/></g>
+    <circle cx="272" cy="40" r="15" fill="#fdf3cf"/><circle cx="279" cy="35" r="13" fill="url(#xsky)"/>
+    <path d="M0 160 Q80 140 160 152 T320 148 V190 H0Z" fill="#e8f1fb"/>
+    <path d="M0 172 Q90 158 170 168 T320 164 V190 H0Z" fill="#ffffff"/>
+    <circle cx="160" cy="40" r="34" fill="url(#xglow)"/>
+    <rect x="152" y="140" width="16" height="18" rx="2" fill="#7a4a2a"/>
+    <path d="M160 46 L116 102 H134 L104 136 H216 L186 102 H204 Z" fill="url(#xtree)"/>
+    <path d="M160 46 L128 88 H192 Z" fill="#46c077" opacity=".55"/>
+    <path d="M120 120 Q160 108 200 118" stroke="#f4c430" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <path d="M134 94 Q160 86 184 92" stroke="#f4c430" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+    <g class="xa-balls"><circle cx="142" cy="104" r="5" fill="#e63946"/><circle cx="176" cy="100" r="5" fill="#7cc4ff"/><circle cx="160" cy="76" r="4.5" fill="#e63946"/><circle cx="128" cy="128" r="5" fill="#f4c430"/><circle cx="192" cy="126" r="5" fill="#e63946"/><circle cx="160" cy="122" r="5" fill="#7cc4ff"/></g>
+    <path class="xa-star" d="M160 30 l4.7 9.6 10.6 1.5-7.7 7.5 1.8 10.5-9.4-5-9.4 5 1.8-10.5-7.7-7.5 10.6-1.5z" fill="#f4c430" stroke="#fff3c4" stroke-width="1"/>
+    <g><rect x="64" y="134" width="34" height="26" rx="3" fill="#e63946"/><rect x="78" y="134" width="6" height="26" fill="#f4c430"/><rect x="64" y="142" width="34" height="5" fill="#f4c430"/><path d="M81 134 q-9 -10 -14 -3 q4 5 14 3 q9 -10 14 -3 q-4 5 -14 3" fill="#f4c430"/></g>
+    <g><rect x="222" y="138" width="30" height="22" rx="3" fill="#7cc4ff"/><rect x="234" y="138" width="6" height="22" fill="#fff"/><rect x="222" y="146" width="30" height="5" fill="#fff"/></g>
+    <g><rect x="198" y="146" width="22" height="16" rx="2" fill="#2a9d5c"/><rect x="207" y="146" width="4" height="16" fill="#e63946"/></g>
+    <g class="xa-snowman"><circle cx="40" cy="152" r="14" fill="#fff"/><circle cx="40" cy="130" r="10" fill="#fff"/><circle cx="37" cy="128" r="1.3" fill="#1c1e22"/><circle cx="43" cy="128" r="1.3" fill="#1c1e22"/><path d="M40 131 l7 2 -7 1z" fill="#f08a24"/><path d="M31 137 h18" stroke="#e63946" stroke-width="4" stroke-linecap="round"/></g>
+  </svg>`;
+  const HAT_SVG = `<svg class="santa-hat" viewBox="0 0 40 34" aria-hidden="true"><path d="M5 26 C8 12 18 3 30 6 C35 7 37 12 36 17 L30 13 C26 17 22 21 20 27 Z" fill="#e63946"/><path d="M3 24 Q20 19 25 27 Q14 32 3 29 Z" fill="#fff"/><circle cx="36.5" cy="18.5" r="4" fill="#fff"/></svg>`;
+
+  let snow = null;
+  function startSnow() {
+    if (snow || reduceMotion) return;
+    const c = document.createElement("canvas");
+    c.className = "snow"; c.setAttribute("aria-hidden", "true");
+    document.body.appendChild(c);
+    const x = c.getContext("2d");
+    let W = 0, H = 0, dpr = 1, flakes = [];
+    const size = () => {
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight;
+      c.width = W * dpr; c.height = H * dpr; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const n = Math.round(Math.min(90, (W * H) / 16000));
+      flakes = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 2.2 + .8, s: Math.random() * .5 + .25, d: Math.random() * Math.PI * 2 }));
+    };
+    size();
+    let last = performance.now(), raf = 0;
+    const tick = (t) => {
+      const dt = Math.min(50, t - last) / 16.7; last = t;
+      x.clearRect(0, 0, W, H);
+      const dark = document.documentElement.dataset.theme === "dark";
+      x.fillStyle = dark ? "rgba(255,255,255,.75)" : "rgba(150,190,235,.85)";
+      x.beginPath();
+      for (const f of flakes) {
+        f.d += .01 * dt; f.y += f.s * dt * (1 + f.r * .25); f.x += Math.sin(f.d) * .35 * dt;
+        if (f.y > H + 5) { f.y = -5; f.x = Math.random() * W; }
+        x.moveTo(f.x + f.r, f.y); x.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+      }
+      x.fill();
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const onVis = () => { if (document.hidden) cancelAnimationFrame(raf); else { last = performance.now(); raf = requestAnimationFrame(tick); } };
+    addEventListener("resize", size); document.addEventListener("visibilitychange", onVis);
+    snow = { stop() { cancelAnimationFrame(raf); removeEventListener("resize", size); document.removeEventListener("visibilitychange", onVis); c.remove(); snow = null; } };
+  }
+  function applyFestive() {
+    const on = festiveOn();
+    document.documentElement.classList.toggle("xmas", on);
+    const brand = document.querySelector(".brand-mark");
+    const hat = brand && brand.querySelector(".santa-hat");
+    if (on && brand && !hat) brand.insertAdjacentHTML("beforeend", HAT_SVG);
+    if (!on && hat) hat.remove();
+    let lights = document.querySelector(".xmas-lights");
+    if (on && !lights) {
+      const cols = ["#e63946", "#f4c430", "#2a9d5c", "#7cc4ff"];
+      document.querySelector(".topbar").insertAdjacentHTML("beforeend",
+        `<div class="xmas-lights" aria-hidden="true">${Array.from({ length: 40 }, (_, i) => `<i style="--c:${cols[i % 4]};--d:${(i * 0.37) % 2}s"></i>`).join("")}</div>`);
+    }
+    if (!on && lights) lights.remove();
+    if (on) startSnow(); else if (snow) snow.stop();
+  }
+  function xmasBanner() {
+    if (!festiveOn()) return "";
+    const u = unitOf(XMAS_UNIT);
+    const st = u ? unitStats(u) : null;
+    return `<section class="xmas-banner">
+      ${XMAS_ART}
+      <div class="xb-text">
+        <span class="xb-kicker">อัปเดตคริสต์มาส</span>
+        <h2>Merry Christmas!</h2>
+        <p>บทพิเศษ "คริสต์มาสและฤดูหนาว" 20 คำ เช่น <i>reindeer</i>, <i>wreath</i>, <i>sleigh</i> เรียนได้ถึง 6 มกราคม${st && st.learned ? ` (เรียนแล้ว ${st.learned}/${st.n})` : ""}</p>
+        <div class="xb-actions">
+          <button class="btn xb-go" id="xmasGo">${st && !st.fresh ? "ฝึกบทคริสต์มาส" : "เรียนบทคริสต์มาส"}</button>
+          <button class="btn ghost" id="xmasNews">มีอะไรใหม่</button>
+        </div>
+      </div>
+    </section>`;
+  }
+  function bindXmasBanner() {
+    const g = $app.querySelector("#xmasGo");
+    if (g) g.addEventListener("click", () => { const st = unitStats(unitOf(XMAS_UNIT)); openSetup({ level: "A2", unit: XMAS_UNIT, mode: st.fresh ? "learn" : "en2th" }); });
+    const n = $app.querySelector("#xmasNews");
+    if (n) n.addEventListener("click", () => openPatchNotes());
+  }
+
+  // ================= มีอะไรใหม่ (patch notes) =================
+  const PATCHES = [
+    { v: "1.6", date: "19 ธ.ค. 2026", title: "อัปเดตคริสต์มาส", tag: "xmas", items: [
+      ["gift", "บทพิเศษ \"คริสต์มาสและฤดูหนาว\" 20 คำใหม่ อยู่ในระดับ A2 พร้อมคำแปลและประโยคตัวอย่าง"],
+      ["snow", "ธีมคริสต์มาส: หิมะตก ไฟประดับใต้แถบเมนู หมวกซานต้าบนโลโก้ และพลุสีแดง เขียว ทอง ตอนจบรอบ"],
+      ["bell", "เสียงกระดิ่งเลื่อนหิมะเมื่อทำได้ดี"],
+      ["toggle", "ปิดเอฟเฟกต์คริสต์มาสได้ในหน้าบัญชี ส่วนการแสดงผล เปิดอัตโนมัติถึง 6 มกราคม"],
+      ["news", "หน้า \"มีอะไรใหม่\" นี้ จะเด้งขึ้นมาเมื่อมีอัปเดต และเปิดดูย้อนหลังได้ที่ท้ายหน้า"],
+    ] },
+    { v: "1.5", date: "23 พ.ย. 2026", title: "บทเรียนและเสียงผู้พูด", items: [
+      ["book", "แบ่งคำศัพท์เป็นบทตามหัวข้อ บทละ 20 คำ เลือกฝึกทีละบทได้"],
+      ["voice", "เลือกเสียงและสำเนียงผู้พูดได้ในหน้าตั้งค่า"],
+      ["login", "หน้าเข้าสู่ระบบตอนเปิดเว็บ หรือกดลองใช้ก่อนโดยไม่ต้องสมัคร"],
+      ["sync", "ความคืบหน้า sync ข้ามเครื่องแบบเรียลไทม์"],
+    ] },
+    { v: "1.4", date: "22 พ.ย. 2026", title: "หน้าตาใหม่", items: [
+      ["theme", "ปรับธีมสว่างและมืดใหม่ เปลี่ยนธีมแบบวงกลมขยาย และอนิเมชั่นนุ่มขึ้นทั้งเว็บ"],
+      ["sound", "เสียงเอฟเฟกต์ครบทุกจังหวะ"],
+    ] },
+  ];
+  const PATCH_KEY = "wu-patch-seen";
+  const PIC = {
+    gift: '<path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-2-4-6-4-6-1 0 2 6 1 6 1zm0 0c2-4 6-4 6-1 0 2-6 1-6 1z"/>',
+    snow: '<path d="M12 2v20M4.9 6l14.2 12M19.1 6 4.9 18M9 3.5l3 2.5 3-2.5M9 20.5l3-2.5 3 2.5"/>',
+    bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0"/>',
+    toggle: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="3"/>',
+    news: '<path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/>',
+    book: '<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2zM4 21V5"/>',
+    voice: '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0M18 6a4 4 0 0 1 0 6"/>',
+    login: '<path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4M10 17l5-5-5-5M15 12H3"/>',
+    sync: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>',
+    theme: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',
+    sound: '<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/>',
+  };
+  const pic = (k) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PIC[k] || PIC.news}</svg>`;
+  function openPatchNotes() {
+    let dlg = document.getElementById("patch");
+    if (!dlg) {
+      dlg = document.createElement("dialog");
+      dlg.id = "patch"; dlg.className = "sheet patch-sheet";
+      dlg.setAttribute("aria-labelledby", "patchTitle");
+      document.body.appendChild(dlg);
+      const close = () => {
+        if (!dlg.open || dlg.classList.contains("closing")) return;
+        if (!motionOK()) { dlg.close(); return; }
+        dlg.classList.add("closing");
+        setTimeout(() => { dlg.classList.remove("closing"); dlg.close(); }, 200);
+      };
+      dlg._close = close;
+      dlg.addEventListener("click", (e) => { if (e.target === dlg) close(); });
+      dlg.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+      dlg.addEventListener("close", () => { document.body.classList.remove("sheet-open"); sfx.close(); });
+    }
+    const [cur, ...old] = PATCHES;
+    const xmas = cur.tag === "xmas" && isXmasSeason();
+    dlg.innerHTML = `
+      <div class="sheet-inner">
+        <div class="patch-hero ${xmas ? "is-xmas" : ""}">
+          ${xmas ? XMAS_ART : ""}
+          <button class="back patch-x" id="patchClose" aria-label="ปิด"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
+        </div>
+        <div class="sheet-body patch-body">
+          <p class="patch-ver">เวอร์ชัน ${cur.v} · ${cur.date}</p>
+          <h2 id="patchTitle">${esc(cur.title)}</h2>
+          <ul class="patch-list">${cur.items.map(([k, t]) => `<li><span class="pi">${pic(k)}</span><span>${esc(t)}</span></li>`).join("")}</ul>
+          <details class="patch-old"><summary>อัปเดตก่อนหน้า</summary>
+            ${old.map((p) => `<div class="patch-prev"><b>${esc(p.title)}</b><small>เวอร์ชัน ${p.v} · ${p.date}</small>
+              <ul>${p.items.map(([, t]) => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}
+          </details>
+        </div>
+        <div class="sheet-foot">
+          ${xmas ? `<button class="btn ghost" id="patchOk">ไว้ทีหลัง</button><button class="btn big-start" id="patchGo">เรียนบทคริสต์มาส</button>`
+                 : `<span></span><button class="btn big-start" id="patchOk">เข้าใจแล้ว</button>`}
+        </div>
+      </div>`;
+    dlg.querySelector("#patchClose").addEventListener("click", () => dlg._close());
+    dlg.querySelector("#patchOk").addEventListener("click", () => dlg._close());
+    const go = dlg.querySelector("#patchGo");
+    if (go) go.addEventListener("click", () => {
+      dlg.close();
+      const st = unitStats(unitOf(XMAS_UNIT));
+      openSetup({ level: "A2", unit: XMAS_UNIT, mode: st.fresh ? "learn" : "en2th" });
+    });
+    try { localStorage.setItem(PATCH_KEY, cur.v); } catch (e) {}
+    document.body.classList.add("sheet-open");
+    sfx.open();
+    if (xmas) sfx.jingle(0.15);
+    if (typeof dlg.showModal === "function") dlg.showModal(); else dlg.setAttribute("open", "");
+    requestAnimationFrame(() => { if (dlg.open && dlg.getBoundingClientRect().height < 40) { dlg.style.display = "block"; dlg.style.overflow = "auto"; } });
+  }
+  // แจ้งอัปเดตครั้งเดียวต่อเวอร์ชัน เฉพาะคนที่เคยใช้มาก่อน (คนใหม่ไม่ต้องเห็น patch note)
+  function maybeShowPatch() {
+    let seen = null; try { seen = localStorage.getItem(PATCH_KEY); } catch (e) { return; }
+    if (seen === PATCHES[0].v) return;
+    const veteran = seen || (data.totalAnswered || 0) > 0 || Object.keys(data.words || {}).length > 0;
+    if (!veteran) { try { localStorage.setItem(PATCH_KEY, PATCHES[0].v); } catch (e) {} return; }
+    if (document.body.classList.contains("gated") || document.body.classList.contains("in-session") || document.body.classList.contains("sheet-open")) return;
+    openPatchNotes();
+  }
+
   // ----- หน้าแรกสุด: เข้าสู่ระบบ หรือ ลองใช้ก่อน -----
   const GUEST_OK = "wu-guest-ok";
   function needGate() {
@@ -651,6 +859,7 @@
     document.body.classList.remove("in-session");
     if (needGate()) { renderWelcome(); return; }
     document.body.classList.remove("gated");
+    if (!renderPage._patchChecked) { renderPage._patchChecked = true; setTimeout(maybeShowPatch, 900); }
     document.querySelectorAll(".confetti, .float-xp").forEach((el) => el.remove());
     const page = currentPage();
     document.querySelectorAll("[data-go]").forEach((n) => {
@@ -755,6 +964,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     $app.innerHTML = `
       <h1 class="page-title">${title}</h1>
       <p class="page-sub">${first ? "เริ่มจาก \"เรียนคำใหม่\" วันละ 5 คำ แล้วกลับมาทบทวนตามที่ระบบนัด จะจำศัพท์ได้นานขึ้นมาก" : "ทำให้ครบเป้าวันละ " + DAILY_GOAL + " ข้อ เพื่อรักษาสถิติฝึกต่อเนื่อง"}</p>
+      ${xmasBanner()}
 
       ${todayPanel()}
 
@@ -788,6 +998,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     bindSpeak();
     $app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
     bindStudy();
+    bindXmasBanner();
     $app.querySelector("#startBtn").addEventListener("click", () => openSetup());
     $app.querySelector("#quickSpeed").addEventListener("click", () => openSetup({ mode: "speed" }));
     const cont = $app.querySelector("#continue");
@@ -811,7 +1022,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
           const st = unitStats(u);
           const done = st.n && st.mastered === st.n;
           const isNext = nu && nu.id === u.id;
-          return `<button class="unit-card ${done ? "done" : ""} ${isNext ? "next" : ""}" data-unit="${u.id}">
+          return `<button class="unit-card ${done ? "done" : ""} ${isNext ? "next" : ""} ${u.special ? "special-" + u.special : ""}" data-unit="${u.id}">
             <span class="unit-top"><span class="u-no">${u.no}</span>${isNext ? `<span class="u-tag">บทถัดไป</span>` : done ? `<span class="u-tag done">จำได้ครบ</span>` : st.fresh === 0 ? `<span class="u-tag seen">เรียนครบแล้ว</span>` : ""}</span>
             <b class="u-title">${esc(u.title)}</b>
             <span class="u-sample">${u.words.slice(0, 4).map((w) => esc(w.word)).join(", ")}…</span>
@@ -1616,6 +1827,8 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
 
   // ---------------- page: account ----------------
   const IC = {
+    tree: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 6 10h3l-4 6h14l-4-6h3z"/><path d="M12 16v5"/></svg>',
+    news: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5"/></svg>',
     speaker: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M18 6a4 4 0 0 1 0 6M20.5 3.5a7.5 7.5 0 0 1 0 11"/></svg>',
     play: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/></svg>',
     timer: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
@@ -1711,6 +1924,9 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
         <h3>การแสดงผล</h3>
         ${settingRow(IC.theme, "ธีม", "เลือก \"ตามเครื่อง\" เพื่อให้เปลี่ยนตามการตั้งค่าของอุปกรณ์",
           segCtl("ธีม", [["light", "สว่าง"], ["dark", "มืด"], ["system", "ตามเครื่อง"]], tp, "data-theme-set"))}
+        ${isXmasSeason() ? settingRow(IC.tree, "เอฟเฟกต์คริสต์มาส", "หิมะตก ไฟประดับ หมวกซานต้า และแบนเนอร์บทพิเศษ เปิดอัตโนมัติถึง 6 มกราคม",
+          segCtl("เอฟเฟกต์คริสต์มาส", [[1, "เปิด"], [0, "ปิด"]], data.settings.festive === false ? 0 : 1, "data-fest")) : ""}
+        ${settingRow(IC.news, "มีอะไรใหม่", `เวอร์ชัน ${PATCHES[0].v}: ${PATCHES[0].title}`, `<button class="btn ghost" id="openNews">ดูรายละเอียด</button>`)}
       </section>
       <section class="set-group danger">
         <h3>ข้อมูล</h3>
@@ -1719,6 +1935,8 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
       </section>
     `;
 
+    $app.querySelectorAll("[data-fest]").forEach((b) => b.addEventListener("click", () => { data.settings.festive = b.dataset.fest === "1"; persist(); applyFestive(); renderAccount(); if (data.settings.festive) sfx.jingle(); }));
+    const on2 = $app.querySelector("#openNews"); if (on2) on2.addEventListener("click", () => openPatchNotes());
     $app.querySelectorAll("[data-auto]").forEach((b) => b.addEventListener("click", () => { data.settings.autoNext = +b.dataset.auto; persist(); renderAccount(); }));
     $app.querySelectorAll("[data-snd]").forEach((b) => b.addEventListener("click", () => { data.sound = b.dataset.snd === "1"; persist(); renderHUD(); renderAccount(); if (data.sound) sfx.toggle(); }));
     $app.querySelectorAll("[data-rate]").forEach((b) => b.addEventListener("click", () => { data.settings.voiceRate = +b.dataset.rate; persist(); renderAccount(); speak("Hello, this is the reading speed."); }));
@@ -1867,6 +2085,12 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { if (themePref() === "system") smoothTheme(() => applyTheme("system")); });
 
   // ---------------- boot ----------------
+  applyFestive();
+  const foot = document.querySelector(".footer");
+  if (foot) {
+    foot.insertAdjacentHTML("beforeend", `<button class="link-btn" id="footNews">มีอะไรใหม่ (v${PATCHES[0].v})</button>`);
+    foot.querySelector("#footNews").addEventListener("click", () => openPatchNotes());
+  }
   updateAccountButton();
   renderHUD();
   const hookCloud = () => window.WUCloud.onAuth(onAuthChange);

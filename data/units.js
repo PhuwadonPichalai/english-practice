@@ -14,6 +14,7 @@ window.UNITS = {
     { title: "โรงเรียนและการเรียน", words: "remember forget explain answer practise repeat pass fail mistake improve subject information clever describe decide choose plan reason competition interesting" },
     { title: "ผู้คนและสังคม", words: "neighbour invite guest friendly polite funny famous popular promise agree believe share follow festival culture message favourite prefer boring different" },
     { title: "คำที่ใช้บ่อยในชีวิตประจำวัน", words: "build change collect fix lose save heavy bright modern strange useful wonderful important actually almost already usually probably several future" },
+    { title: "บทพิเศษ: คริสต์มาสและฤดูหนาว", special: "xmas", words: "gift decorate snow snowman reindeer celebrate ornament chimney sleigh carol wrap stocking candle wish holiday winter cozy feast wreath frost" },
   ],
   B1: [
     { title: "งานและการวางแผน", words: "customer deliver schedule equipment apply manage organise arrange prepare provide require demand skill goal achieve effort attempt method approach solution" },

@@ -42,6 +42,41 @@
     w1: ["..oppo....oPPo..", ".obbbo....obbbo."],
     w2: ["....opppPPPo....", "....obbbbbbo...."],
   };
+  // ตัวละครผู้หญิง: ผมยาวประบ่า กิ๊บสีชมพู ขนตา กระโปรง
+  const G_HEAD = [
+    "....oooooooo....",
+    r("...o", "hhHHhhhh", "o..."),
+    r("..o", "hHHhhhhhhd", "o.."),
+    r(".o", "hhhhhhhhhqqd", "o."),
+    r(".o", "hhhsshhhsshd", "o."),
+    r(".oh", "ssssssssst", "do."),
+    r(".oh", "ssssssssst", "do."),
+    r(".oh", "ssEEssEEst", "do."),
+    r(".oh", "sssEsssEst", "do."),
+    r(".oh", "skkssmskkt", "do."),
+    ".ohhosssssssodo.",
+  ];
+  const G_BODY = [
+    ".ohoCwccccwCodo.",
+    r(".oh", "ccwccccwcC", "do."),
+    r(".o", "cccccccccccC", "o."),
+    r(".o", "sccCCCCCCcCs", "o."),
+    r("..o", "CCCCCCCCCC", "o.."),
+    r(".o", "pPppPppPppPP", "o."),
+  ];
+  const G_BODY_UP = [
+    "so.oCwccccwCo.os",
+    r("oco", "ccwccccwcC", "oCo"),
+    r(".o", "cccccccccccC", "o."),
+    r(".o", "cccCCCCCCcCc", "o."),
+    r("..o", "CCCCCCCCCC", "o.."),
+    r(".o", "pPppPppPppPP", "o."),
+  ];
+  const G_LEGS = {
+    idle: ["....oLo..oLo....", "...obbo..obbo..."],
+    w1: ["...oLo....oLo...", "..obbo....obbo.."],
+    w2: [".....oLLLo......", ".....obbbbo....."],
+  };
   const HAT = [
     ".......oooo.....",
     ".....ooRRRRoo...",
@@ -66,15 +101,17 @@
     return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
   }
   function palette(color) {
-    return { o: "#2e2a35", h: "#5e3a22", H: "#86562f", d: "#45291a", s: "#f8cfa8", t: "#e8b48a", k: "#f4a3a3", m: "#c25b5b", E: "#2b2a33", e: "#2b2a33", P: "#2f3c59",
+    return { o: "#2e2a35", h: "#5e3a22", H: "#86562f", d: "#45291a", s: "#f8cfa8", t: "#e8b48a", k: "#f4a3a3", m: "#c25b5b", E: "#2b2a33", e: "#2b2a33", P: "#2f3c59", q: "#ff6fa3", L: "#3a3550",
       c: color, C: shade(color, 0.8), w: "#f0f0f0", p: "#3a4a6b", b: "#fafafa", R: "#de323c", W: "#fafafa", A: "#8a5a32", n: "#e8343f", G: "#2a9d5c", K: "#2b2a33", Y: "#f4c430" };
   }
   const cache = new Map();
   function sprite(pose, opt) {
     const outfit = opt.outfit || "";
-    const key = [pose, opt.color, opt.hat, opt.blink, opt.up, outfit].join("|");
+    const girl = opt.kind === "girl";
+    const key = [pose, opt.color, opt.hat, opt.blink, opt.up, outfit, girl].join("|");
     if (cache.has(key)) return cache.get(key);
-    const rows = [".".repeat(16), ".".repeat(16), ".".repeat(16), ...HEAD, ...(opt.up ? BODY_UP : BODY), ...LEGS[pose]].map((x) => x.split(""));
+    const rows = [".".repeat(16), ".".repeat(16), ".".repeat(16),
+      ...(girl ? G_HEAD : HEAD), ...(girl ? (opt.up ? G_BODY_UP : G_BODY) : (opt.up ? BODY_UP : BODY)), ...(girl ? G_LEGS : LEGS)[pose]].map((x) => x.split(""));
     if (opt.blink) for (let x = 0; x < 16; x++) { if (rows[10][x] === "E") rows[10][x] = "s"; if (rows[11][x] === "E") rows[11][x] = "o"; }
     const hat = (opt.hat || outfit === "santa") && outfit !== "antlers";
     if (hat) HAT.forEach((hr, y) => hr.split("").forEach((ch, x) => { if (ch !== ".") rows[y][x] = ch; }));
@@ -253,7 +290,7 @@
       if (me.state === "jump") pose = "w2";
       const blink = me.state === "sleep" || now < me.blinkUntil;
       const up = me.state === "jump" || now < me.celebrate;
-      const spr = sprite(pose, { color: st.color, hat: st.xmas, blink, up, outfit: st.outfit });
+      const spr = sprite(pose, { color: st.color, hat: st.xmas, blink, up, outfit: st.outfit, kind: st.kind });
       const bob = me.state === "walk" && pose !== "idle" ? px : 0;
       const sx = Math.round(me.x), sy = Math.round(groundY - SH * px + me.y + bob - px);
       g.save();

@@ -216,7 +216,7 @@
     function drawPlayer(now) {
       const moving = Math.abs(st.pvx) > 20;
       const pose = moving ? ["w1", "idle", "w2", "idle"][st.frame % 4] : "idle";
-      const spr = window.WUPlayer.sprite(pose, { color: opts.color, hat: true, outfit: opts.outfit, up: true, blink: false });
+      const spr = window.WUPlayer.sprite(pose, { color: opts.color, hat: true, outfit: opts.outfit, up: true, blink: false, kind: opts.kind });
       const x = Math.round(st.px), y = Math.round(groundY - ph() + S + (moving && pose !== "idle" ? S : 0));
       g.fillStyle = "rgba(0,0,0,.22)"; g.fillRect(x + S * 2, groundY - S, pw() - S * 4, S);
       g.imageSmoothingEnabled = false;

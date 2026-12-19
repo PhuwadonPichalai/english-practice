@@ -755,6 +755,7 @@
       words: miniPool(),
       color: data.settings.avatarColor || AVATAR_COLORS[0],
       outfit: unlocked(data.settings.outfit) ? data.settings.outfit || "" : "",
+      kind: data.settings.avatarKind || "boy",
       mission: done ? "สำเร็จแล้ว" : `${missionToday()}/${MISSION_GOAL} กล่อง`,
       missionBase: done ? 0 : missionToday(), missionGoal: done ? 0 : MISSION_GOAL,
       sfx,
@@ -814,7 +815,7 @@
       ["bell", "ภารกิจรายวัน", "รับของขวัญถูกให้ครบ 15 กล่องต่อวัน นับรวมทุกรอบในวันนั้น"],
       ["player", "ชุดแต่งตัวละคร", "ทำภารกิจครบ 1, 3 และ 7 วัน ปลดล็อกผ้าพันคอ เขากวางเรนเดียร์ และชุดซานต้า"],
       ["snow", "เล่นได้ถึง 6 มกราคม", "ทางเข้าอยู่ที่หน้าแรกและหน้าฝึก"],
-      ["player", "ตัวละครคมขึ้น", "เพิ่มเงาผม เงาหน้า เงาเสื้อและกางเกง แก้มชมพู"],
+      ["player", "ตัวละครผู้หญิง", "เลือกตัวละครผู้ชายหรือผู้หญิงได้ที่ปุ่มสีบนการ์ดตัวละคร และตัวละครคมขึ้นด้วยเงาผม เงาหน้า เงาเสื้อ"],
     ] },
     { v: "1.7", date: "19 ธ.ค. 2026", title: "อัปเดตคริสต์มาส", items: [
       ["player", "ตัวละครของคุณ", "การ์ดตัวละคร pixel art บนสุดของหน้าแรก เดินเล่น กระโดด คุยด้วยได้ แตะพื้นให้เดินไปหา และเลือกสีเสื้อได้"],
@@ -1035,6 +1036,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     return {
       color: data.settings.avatarColor || AVATAR_COLORS[0],
       outfit: unlocked(data.settings.outfit) ? data.settings.outfit || "" : "",
+      kind: data.settings.avatarKind || "boy",
       xmas: festiveOn(),
       dark: document.documentElement.dataset.theme === "dark",
       messages: m,
@@ -1062,6 +1064,10 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
         <div class="pc-color-wrap">
           <button class="pc-color" id="pcColor" aria-label="เปลี่ยนสีเสื้อตัวละคร" aria-expanded="false" style="--sw:${color}"><span></span></button>
           <div class="pc-colors" role="group" aria-label="แต่งตัวละคร">
+            <p class="pcp-h">ตัวละคร</p>
+            <div class="pcp-kinds">
+              ${[["boy", "ผู้ชาย"], ["girl", "ผู้หญิง"]].map(([k, n]) => `<button class="pcp-kind ${(data.settings.avatarKind || "boy") === k ? "on" : ""}" data-kind="${k}"><canvas width="16" height="14" data-face="${k}" aria-hidden="true"></canvas>${n}</button>`).join("")}
+            </div>
             <p class="pcp-h">สีเสื้อ</p>
             <div class="pcp-sw">${AVATAR_COLORS.map((c) => `<button class="${c === color ? "on" : ""}" data-avc="${c}" style="--sw:${c}" aria-label="สี ${c}"></button>`).join("")}</div>
             ${isXmasSeason() || missionDays() ? `<p class="pcp-h">ชุดแต่งตัว</p>
@@ -1077,7 +1083,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
   function drawFace() {
     const f = $app.querySelector(".pc-face");
     if (!f || !window.WUPlayer) return;
-    const spr = window.WUPlayer.sprite("idle", { color: data.settings.avatarColor || AVATAR_COLORS[0], hat: festiveOn(), blink: false, up: false, outfit: unlocked(data.settings.outfit) ? data.settings.outfit || "" : "" });
+    const spr = window.WUPlayer.sprite("idle", { color: data.settings.avatarColor || AVATAR_COLORS[0], hat: festiveOn(), blink: false, up: false, outfit: unlocked(data.settings.outfit) ? data.settings.outfit || "" : "", kind: data.settings.avatarKind || "boy" });
     const g = f.getContext("2d"); g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, 16, 14); g.drawImage(spr, 0, 0, 16, 14, 0, 0, 16, 14);
   }
@@ -1094,6 +1100,15 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
       btn.style.setProperty("--sw", b.dataset.avc);
       pop.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
       player.refresh(); drawFace(); player.celebrate(); player.say("เสื้อใหม่ สวยไหม?");
+    }));
+    el.querySelectorAll("[data-face]").forEach((c) => {
+      const spr = window.WUPlayer.sprite("idle", { color: data.settings.avatarColor || AVATAR_COLORS[0], hat: false, kind: c.dataset.face });
+      const g2 = c.getContext("2d"); g2.imageSmoothingEnabled = false; g2.drawImage(spr, 0, 3, 16, 14, 0, 0, 16, 14);
+    });
+    el.querySelectorAll("[data-kind]").forEach((b) => b.addEventListener("click", () => {
+      data.settings.avatarKind = b.dataset.kind; persist();
+      el.querySelectorAll("[data-kind]").forEach((x) => x.classList.toggle("on", x === b));
+      player.refresh(); drawFace(); player.celebrate(); player.say(b.dataset.kind === "girl" ? "สวัสดีค่ะ! มาฝึกศัพท์กัน" : "สวัสดีครับ! มาฝึกศัพท์กัน");
     }));
     el.querySelectorAll("[data-outfit]").forEach((b) => b.addEventListener("click", () => {
       data.settings.outfit = b.dataset.outfit; persist();

@@ -1524,3 +1524,7 @@ html:not([data-theme="dark"]) .player-card { border-color: #d3d7de; }
 .player-card { overflow: visible; position: relative; z-index: 3; }
 .pc-stage { overflow: hidden; border-radius: 23px 23px 0 0; }
 .pc-colors { bottom: auto; top: calc(100% + 8px); z-index: 30; }
+.pcp-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.pcp-kind { display: flex; align-items: center; gap: 8px; padding: 6px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--paper); font-size: 14px; cursor: pointer; }
+.pcp-kind canvas { width: 32px; height: 28px; image-rendering: pixelated; }
+.pcp-kind.on { border-color: var(--ac); background: color-mix(in srgb, var(--ac) 14%, var(--paper)); font-weight: 600; }

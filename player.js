@@ -49,6 +49,13 @@
     "..oWWWWWWWWWWoWW",
     "..oWWWWWWWWWWo..",
   ];
+  // ชุดแต่งตัว (วาดทับ) — แถวที่ 0-2 คือที่ว่างเหนือหัว, หัวเริ่มแถว 3, ตัวเริ่มแถว 14
+  const ANTLERS = [
+    ".A.A........A.A.",
+    "..AA........AA..",
+    "...AA......AA...",
+    "....A......A....",
+  ];
   const SW = 16, SH = 3 + HEAD.length + BODY.length + 2; // 22
 
   function shade(hex, k) {
@@ -58,16 +65,32 @@
   }
   function palette(color) {
     return { o: "#2b2a33", h: "#5a3a22", s: "#f6c9a0", k: "#f29a9a", m: "#c85a5a", e: "#2b2a33",
-      c: color, C: shade(color, 0.8), w: "#f0f0f0", p: "#3a4a6b", b: "#fafafa", R: "#de323c", W: "#fafafa" };
+      c: color, C: shade(color, 0.8), w: "#f0f0f0", p: "#3a4a6b", b: "#fafafa", R: "#de323c", W: "#fafafa", A: "#8a5a32", n: "#e8343f", G: "#2a9d5c", K: "#2b2a33", Y: "#f4c430" };
   }
   const cache = new Map();
   function sprite(pose, opt) {
-    const key = [pose, opt.color, opt.hat, opt.blink, opt.up].join("|");
+    const outfit = opt.outfit || "";
+    const key = [pose, opt.color, opt.hat, opt.blink, opt.up, outfit].join("|");
     if (cache.has(key)) return cache.get(key);
     const rows = [".".repeat(16), ".".repeat(16), ".".repeat(16), ...HEAD, ...(opt.up ? BODY_UP : BODY), ...LEGS[pose]].map((x) => x.split(""));
     if (opt.blink) for (let x = 0; x < 16; x++) { if (rows[10][x] === "e") rows[10][x] = "s"; if (rows[11][x] === "e") rows[11][x] = "o"; }
-    if (opt.hat) HAT.forEach((hr, y) => hr.split("").forEach((ch, x) => { if (ch !== ".") rows[y][x] = ch; }));
-    const P = palette(opt.color);
+    const hat = (opt.hat || outfit === "santa") && outfit !== "antlers";
+    if (hat) HAT.forEach((hr, y) => hr.split("").forEach((ch, x) => { if (ch !== ".") rows[y][x] = ch; }));
+    if (outfit === "antlers") {
+      ANTLERS.forEach((ar, y) => ar.split("").forEach((ch, x) => { if (ch !== ".") rows[y][x] = ch; }));
+      rows[12][8] = "n"; // จมูกแดงแบบรูดอล์ฟ (แทนปาก)
+    }
+    if (outfit === "scarf" || outfit === "santa") {
+      const sc = outfit === "santa" ? ["W", "W"] : ["R", "G"];
+      for (let x = 4; x <= 11; x++) rows[14][x] = x % 2 ? sc[0] : sc[1];
+      if (outfit === "scarf") { rows[15][10] = "R"; rows[16][10] = "G"; rows[16][11] = "R"; }
+    }
+    if (outfit === "santa") {
+      for (let y = 15; y <= 18; y++) for (let x = 0; x < 16; x++) if (rows[y][x] === "w") rows[y][x] = "c";
+      for (let x = 3; x <= 12; x++) if (rows[18][x] !== "o" && rows[18][x] !== ".") rows[18][x] = "K";
+      rows[18][7] = "Y"; rows[18][8] = "Y";
+    }
+    const P = palette(outfit === "santa" ? "#de323c" : opt.color);
     const c = document.createElement("canvas"); c.width = SW; c.height = SH;
     const g = c.getContext("2d");
     rows.forEach((row, y) => row.forEach((ch, x) => { if (ch !== ".") { g.fillStyle = P[ch]; g.fillRect(x, y, 1, 1); } }));
@@ -228,7 +251,7 @@
       if (me.state === "jump") pose = "w2";
       const blink = me.state === "sleep" || now < me.blinkUntil;
       const up = me.state === "jump" || now < me.celebrate;
-      const spr = sprite(pose, { color: st.color, hat: st.xmas, blink, up });
+      const spr = sprite(pose, { color: st.color, hat: st.xmas, blink, up, outfit: st.outfit });
       const bob = me.state === "walk" && pose !== "idle" ? px : 0;
       const sx = Math.round(me.x), sy = Math.round(groundY - SH * px + me.y + bob - px);
       g.save();

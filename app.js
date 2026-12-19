@@ -135,6 +135,16 @@
     const da = a.daily, db = b.daily;
     out.daily = da && db && da.date === db.date ? { date: da.date, count: Math.max(da.count, db.count) } : (ymd(db && db.date) > ymd(da && da.date) ? db : da) || null;
     out.sound = a.sound ?? b.sound ?? true;
+    const ga = a.xmasGame || {}, gb = b.xmasGame || {};
+    if (a.xmasGame || b.xmasGame) {
+      const ta = ga.today || {}, tb = gb.today || {};
+      out.xmasGame = {
+        best: Math.max(ga.best || 0, gb.best || 0),
+        plays: Math.max(ga.plays || 0, gb.plays || 0),
+        days: [...new Set([...(ga.days || []), ...(gb.days || [])])],
+        today: ta.date === tb.date ? { date: ta.date, count: Math.max(ta.count || 0, tb.count || 0) } : (ymd(tb.date) > ymd(ta.date) ? tb : ta),
+      };
+    }
     return out;
   }
 
@@ -713,9 +723,99 @@
     if (n) n.addEventListener("click", () => openPatchNotes());
   }
 
+  // ================= มินิเกมคริสต์มาส: เก็บของขวัญ =================
+  const MISSION_GOAL = 15;
+  const REWARDS = [
+    { id: "scarf", need: 1, name: "ผ้าพันคอคริสต์มาส" },
+    { id: "antlers", need: 3, name: "เขากวางเรนเดียร์" },
+    { id: "santa", need: 7, name: "ชุดซานต้า" },
+  ];
+  const xg = () => { data.xmasGame = data.xmasGame || { best: 0, plays: 0, days: [], today: null }; return data.xmasGame; };
+  const missionToday = () => { const t = xg().today; return t && t.date === today() ? t.count : 0; };
+  const missionDays = () => (xg().days || []).length;
+  const unlocked = (id) => { const r = REWARDS.find((x) => x.id === id); return !r || missionDays() >= r.need; };
+  let mg = null;
+  function miniPool() {
+    const xmas = (unitOf(XMAS_UNIT) || { words: [] }).words;
+    const lv = data.settings.level === "ALL" ? "A2" : data.settings.level;
+    const learned = poolFor(lv).filter((w) => data.words[w.word] && !xmas.includes(w));
+    const rest = shuffle(poolFor(lv).filter((w) => !xmas.includes(w) && !learned.includes(w)));
+    return [...xmas, ...shuffle(learned).slice(0, 15), ...rest.slice(0, Math.max(0, 20 - learned.length))]
+      .map((w) => ({ word: w.word, thai: w.th.split(",")[0].trim() }));
+  }
+  function startMiniGame() {
+    if (!window.WUMiniGame) return;
+    if (player) { player.destroy(); player = null; }
+    if (mg) { mg.destroy(); mg = null; }
+    stopSession();
+    document.body.classList.add("in-session");
+    window.scrollTo(0, 0);
+    const done = missionToday() >= MISSION_GOAL;
+    mg = window.WUMiniGame.start($app, {
+      words: miniPool(),
+      color: data.settings.avatarColor || AVATAR_COLORS[0],
+      outfit: unlocked(data.settings.outfit) ? data.settings.outfit || "" : "",
+      mission: done ? "สำเร็จแล้ว" : `${missionToday()}/${MISSION_GOAL} กล่อง`,
+      missionBase: done ? 0 : missionToday(), missionGoal: done ? 0 : MISSION_GOAL,
+      sfx,
+      onEnd(r) {
+        const G = xg();
+        const before = missionDays();
+        const prevBest = G.best || 0;
+        G.best = Math.max(prevBest, r.score);
+        G.plays = (G.plays || 0) + 1;
+        const t = today();
+        G.today = { date: t, count: (G.today && G.today.date === t ? G.today.count : 0) + r.caught };
+        G.days = G.days || [];
+        const missionDone = G.today.count >= MISSION_GOAL;
+        if (missionDone && !G.days.includes(t)) G.days.push(t);
+        const newly = REWARDS.filter((x) => before < x.need && G.days.length >= x.need);
+        if (newly.length) data.settings.outfit = newly[newly.length - 1].id;
+        const xp = r.caught * 2;
+        if (xp) gainXP(xp); else persist();
+        return { best: G.best, isBest: r.score > prevBest && r.score > 0, xp, missionCount: Math.min(G.today.count, MISSION_GOAL), missionGoal: MISSION_GOAL, missionDone, unlocked: newly.map((x) => x.name) };
+      },
+      onAgain() { startMiniGame(); },
+      onQuit() { if (mg) { mg.destroy(); mg = null; } document.body.classList.remove("in-session"); if (currentPage() === "home") renderPage(); else go("home"); },
+    });
+  }
+  const GIFT_ICON = `<svg viewBox="0 0 16 16" width="44" height="44" shape-rendering="crispEdges" aria-hidden="true"><rect x="1" y="5" width="14" height="10" fill="#1c1e22"/><rect x="2" y="6" width="12" height="8" fill="#e63946"/><rect x="7" y="6" width="2" height="8" fill="#f4c430"/><rect x="2" y="8" width="12" height="2" fill="#f4c430"/><rect x="3" y="2" width="4" height="3" fill="#1c1e22"/><rect x="9" y="2" width="4" height="3" fill="#1c1e22"/><rect x="4" y="3" width="2" height="2" fill="#f4c430"/><rect x="10" y="3" width="2" height="2" fill="#f4c430"/><rect x="7" y="4" width="2" height="2" fill="#f4c430"/></svg>`;
+  function miniCard() {
+    if (!isXmasSeason()) return "";
+    const cnt = Math.min(missionToday(), MISSION_GOAL), days = missionDays(), done = cnt >= MISSION_GOAL;
+    const G = xg();
+    return `<section class="mg-entry">
+      <div class="mge-main">
+        <span class="mge-icon">${GIFT_ICON}</span>
+        <div class="mge-text">
+          <span class="mge-k">มินิเกมประจำสัปดาห์คริสต์มาส</span>
+          <h2>เก็บของขวัญ</h2>
+          <p>คำไทยขึ้นด้านบน รับกล่องที่เขียนคำอังกฤษความหมายตรงกัน หลบกล่องผิด มี 3 หัวใจ${G.best ? ` · สถิติสูงสุด ${G.best}` : ""}</p>
+        </div>
+        <button class="btn mge-play" id="mgPlay">${PLAY.replace(/34/g, "18")} เล่นเลย</button>
+      </div>
+      <div class="mge-bottom">
+        <div class="mge-mission ${done ? "done" : ""}">
+          <div class="mge-row"><b>ภารกิจวันนี้</b><span>${done ? "สำเร็จแล้ว พรุ่งนี้มาใหม่นะ" : `รับของขวัญถูก ${cnt}/${MISSION_GOAL} กล่อง`}</span></div>
+          <span class="xpbar big"><span style="width:${(cnt / MISSION_GOAL) * 100}%"></span></span>
+        </div>
+        <ol class="mge-track" aria-label="รางวัลสะสมจากภารกิจ">
+          ${REWARDS.map((r) => `<li class="${days >= r.need ? "got" : ""}"><span class="mge-dot">${days >= r.need ? "✓" : r.need}</span><span>${r.name}<small>${days >= r.need ? "ปลดล็อกแล้ว" : `ภารกิจ ${r.need} วัน`}</small></span></li>`).join("")}
+        </ol>
+      </div>
+    </section>`;
+  }
+  function bindMiniCard() { const b = $app.querySelector("#mgPlay"); if (b) b.addEventListener("click", startMiniGame); }
+
   // ================= มีอะไรใหม่ (patch notes) =================
   const PATCHES = [
-    { v: "1.7", date: "19 ธ.ค. 2026", title: "อัปเดตคริสต์มาส", tag: "xmas", items: [
+    { v: "1.8", date: "19 ธ.ค. 2026", title: "มินิเกมเก็บของขวัญ", tag: "xmas", items: [
+      ["gift", "มินิเกมเก็บของขวัญ", "คำไทยขึ้นด้านบน รับกล่องที่เขียนคำอังกฤษความหมายตรงกัน หลบกล่องผิด มี 3 หัวใจ ยิ่งรับต่อเนื่องคอมโบยิ่งสูง"],
+      ["bell", "ภารกิจรายวัน", "รับของขวัญถูกให้ครบ 15 กล่องต่อวัน นับรวมทุกรอบในวันนั้น"],
+      ["player", "ชุดแต่งตัวละคร", "ทำภารกิจครบ 1, 3 และ 7 วัน ปลดล็อกผ้าพันคอ เขากวางเรนเดียร์ และชุดซานต้า"],
+      ["snow", "เล่นได้ถึง 6 มกราคม", "ทางเข้าอยู่ที่หน้าแรกและหน้าฝึก"],
+    ] },
+    { v: "1.7", date: "19 ธ.ค. 2026", title: "อัปเดตคริสต์มาส", items: [
       ["player", "ตัวละครของคุณ", "การ์ดตัวละคร pixel art บนสุดของหน้าแรก เดินเล่น กระโดด คุยด้วยได้ แตะพื้นให้เดินไปหา และเลือกสีเสื้อได้"],
       ["gift", "บทพิเศษคริสต์มาส", "คำใหม่ 20 คำเกี่ยวกับคริสต์มาสและฤดูหนาว อยู่ในระดับ A2 บทที่ 6"],
       ["snow", "ธีมคริสต์มาส", "หิมะตก ไฟประดับ หมวกซานต้า และพลุสีแดง เขียว ทอง ตอนจบรอบ"],
@@ -788,7 +888,7 @@
           </details>
         </div>
         <div class="sheet-foot">
-          ${xmas ? `<button class="btn ghost" id="patchOk">ไว้ทีหลัง</button><button class="btn big-start" id="patchGo">เรียนบทคริสต์มาส</button>`
+          ${xmas ? `<button class="btn ghost" id="patchOk">ไว้ทีหลัง</button><button class="btn big-start" id="patchGo">${cur.v === "1.8" ? "เล่นเก็บของขวัญ" : "เรียนบทคริสต์มาส"}</button>`
                  : `<span></span><button class="btn big-start" id="patchOk">เข้าใจแล้ว</button>`}
         </div>
       </div>`;
@@ -797,6 +897,7 @@
     const go = dlg.querySelector("#patchGo");
     if (go) go.addEventListener("click", () => {
       dlg.close();
+      if (cur.v === "1.8") { startMiniGame(); return; }
       const st = unitStats(unitOf(XMAS_UNIT));
       openSetup({ level: "A2", unit: XMAS_UNIT, mode: st.fresh ? "learn" : "en2th" });
     });
@@ -860,6 +961,7 @@
 
   function renderPage() {
     if (player) { player.destroy(); player = null; }
+    if (mg) { mg.destroy(); mg = null; }
     stopSession();
     document.body.classList.remove("in-session");
     if (needGate()) { renderWelcome(); return; }
@@ -923,7 +1025,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     const m = [];
     if (due) m.push(`มีคำรอทบทวน ${due} คำ ไปทบทวนกัน!`);
     m.push(daily >= DAILY_GOAL ? "ครบเป้าวันนี้แล้ว เก่งมาก!" : `วันนี้ทำไป ${daily}/${DAILY_GOAL} ข้อ อีก ${DAILY_GOAL - daily} ข้อครบเป้า`);
-    m.push(`คำวันนี้: ${w.word} แปลว่า ${w.thai}`);
+    m.push(`คำวันนี้: ${w.word} แปลว่า ${w.th}`);
     m.push(`อีก ${li.need - li.into} XP จะถึง Lv ${li.lv + 1}`);
     if (streak) m.push(`ฝึกต่อเนื่อง ${streak} วันแล้ว อย่าให้ขาดนะ`);
     if (nu) m.push(`บทต่อไป: ${nu.title}`);
@@ -931,6 +1033,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     m.push("Practice makes perfect!", "Let's learn some words!", "แตะพื้นเพื่อให้ฉันเดินไปตรงนั้นได้นะ");
     return {
       color: data.settings.avatarColor || AVATAR_COLORS[0],
+      outfit: unlocked(data.settings.outfit) ? data.settings.outfit || "" : "",
       xmas: festiveOn(),
       dark: document.documentElement.dataset.theme === "dark",
       messages: m,
@@ -957,8 +1060,14 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
         </div>
         <div class="pc-color-wrap">
           <button class="pc-color" id="pcColor" aria-label="เปลี่ยนสีเสื้อตัวละคร" aria-expanded="false" style="--sw:${color}"><span></span></button>
-          <div class="pc-colors" role="group" aria-label="สีเสื้อ">
-            ${AVATAR_COLORS.map((c) => `<button class="${c === color ? "on" : ""}" data-avc="${c}" style="--sw:${c}" aria-label="สี ${c}"></button>`).join("")}
+          <div class="pc-colors" role="group" aria-label="แต่งตัวละคร">
+            <p class="pcp-h">สีเสื้อ</p>
+            <div class="pcp-sw">${AVATAR_COLORS.map((c) => `<button class="${c === color ? "on" : ""}" data-avc="${c}" style="--sw:${c}" aria-label="สี ${c}"></button>`).join("")}</div>
+            ${isXmasSeason() || missionDays() ? `<p class="pcp-h">ชุดแต่งตัว</p>
+            <div class="pcp-outfits">
+              <button class="pcp-of ${!data.settings.outfit ? "on" : ""}" data-outfit="">ไม่ใส่</button>
+              ${REWARDS.map((r) => `<button class="pcp-of ${data.settings.outfit === r.id && unlocked(r.id) ? "on" : ""}" data-outfit="${r.id}" ${unlocked(r.id) ? "" : `disabled title="ทำภารกิจมินิเกมให้ครบ ${r.need} วันเพื่อปลดล็อก"`}>${r.name}${unlocked(r.id) ? "" : `<small>ภารกิจ ${r.need} วัน</small>`}</button>`).join("")}
+            </div>` : ""}
           </div>
         </div>
       </div>
@@ -967,7 +1076,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
   function drawFace() {
     const f = $app.querySelector(".pc-face");
     if (!f || !window.WUPlayer) return;
-    const spr = window.WUPlayer.sprite("idle", { color: data.settings.avatarColor || AVATAR_COLORS[0], hat: festiveOn(), blink: false, up: false });
+    const spr = window.WUPlayer.sprite("idle", { color: data.settings.avatarColor || AVATAR_COLORS[0], hat: festiveOn(), blink: false, up: false, outfit: unlocked(data.settings.outfit) ? data.settings.outfit || "" : "" });
     const g = f.getContext("2d"); g.imageSmoothingEnabled = false;
     g.clearRect(0, 0, 16, 14); g.drawImage(spr, 0, 0, 16, 14, 0, 0, 16, 14);
   }
@@ -985,6 +1094,13 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
       pop.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
       player.refresh(); drawFace(); player.celebrate(); player.say("เสื้อใหม่ สวยไหม?");
     }));
+    el.querySelectorAll("[data-outfit]").forEach((b) => b.addEventListener("click", () => {
+      data.settings.outfit = b.dataset.outfit; persist();
+      el.querySelectorAll("[data-outfit]").forEach((x) => x.classList.toggle("on", x === b));
+      pop.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
+      player.refresh(); drawFace(); player.celebrate(); player.say(b.dataset.outfit ? "ชุดใหม่ เท่ไหม?" : "กลับมาชุดเดิมแล้ว");
+    }));
+    document.addEventListener("pointerdown", function closePop(e) { if (!el.isConnected) { document.removeEventListener("pointerdown", closePop); return; } if (!e.target.closest(".pc-color-wrap")) { pop.classList.remove("open"); btn.setAttribute("aria-expanded", "false"); } });
     el._onPoke = () => sfx.select();
     // กลับมาหน้าแรกหลังเล่นได้ XP: ตัวละครดีใจ
     const xp = data.xp || 0;
@@ -1054,6 +1170,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
       <h1 class="page-title">${title}</h1>
       <p class="page-sub">${first ? "เริ่มจาก \"เรียนคำใหม่\" วันละ 5 คำ แล้วกลับมาทบทวนตามที่ระบบนัด จะจำศัพท์ได้นานขึ้นมาก" : "ทำให้ครบเป้าวันละ " + DAILY_GOAL + " ข้อ เพื่อรักษาสถิติฝึกต่อเนื่อง"}</p>
       ${xmasBanner()}
+      ${miniCard()}
 
       ${todayPanel()}
 
@@ -1088,6 +1205,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     $app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
     bindStudy();
     bindXmasBanner();
+    bindMiniCard();
     mountPlayer();
     $app.querySelector("#startBtn").addEventListener("click", () => openSetup());
     $app.querySelector("#quickSpeed").addEventListener("click", () => openSetup({ mode: "speed" }));
@@ -1145,6 +1263,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
       ${unitsSection()}
 
       <h2 class="block-title">เกมฝึกศัพท์</h2>
+      ${miniCard()}
       <button class="quick-btn primary wide" id="startBtn">
         <span class="quick-icon">${PLAY}</span>
         <span><b>เริ่มฝึก</b><span>ตอนนี้ตั้งไว้ที่ ${esc(scopeName(level, data.settings.unit))}, ${data.settings.count} ข้อต่อรอบ</span></span>
@@ -1172,6 +1291,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     `;
     bindStudy();
     bindUnits(renderPractice);
+    bindMiniCard();
     $app.querySelector("#startBtn").addEventListener("click", () => openSetup());
     $app.querySelectorAll("[data-mode]").forEach((b) => b.addEventListener("click", () => openSetup({ mode: b.dataset.mode })));
   }

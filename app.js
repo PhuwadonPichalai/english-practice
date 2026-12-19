@@ -624,7 +624,7 @@
     <path d="M0 160 Q80 140 160 152 T320 148 V190 H0Z" fill="#e8f1fb"/>
     <path d="M0 172 Q90 158 170 168 T320 164 V190 H0Z" fill="#ffffff"/>
     <circle cx="160" cy="40" r="34" fill="url(#xglow)"/>
-    <rect x="152" y="140" width="16" height="18" rx="2" fill="#7a4a2a"/>
+    <rect x="152" y="128" width="16" height="30" rx="2" fill="#7a4a2a"/>
     <path d="M160 46 L116 102 H134 L104 136 H216 L186 102 H204 Z" fill="url(#xtree)"/>
     <path d="M160 46 L128 88 H192 Z" fill="#46c077" opacity=".55"/>
     <path d="M120 120 Q160 108 200 118" stroke="#f4c430" stroke-width="2.5" fill="none" stroke-linecap="round"/>

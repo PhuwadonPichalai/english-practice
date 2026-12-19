@@ -4,41 +4,43 @@
   "use strict";
 
   // ---------- sprite (16 x 22 pixels) ----------
-  const r = (l, inner, rr) => l + inner + rr;
+  // ทรงชิบิ: หัวโต ตาโตมีประกาย แก้มชมพู ตัวเล็ก (แถว 0 = ผมชี้, 1-14 = หัว, 15-19 = ตัว, 20-21 = ขา)
   const HEAD = [
-    "....oooooooo....",
-    r("...o", "hhhhhhhh", "o..."),
-    r("..o", "hhhhhhhhhh", "o.."),
-    r("..o", "hhhhhhhhhh", "o.."),
-    r("..o", "hhsshhhssh", "o.."),
-    r("..o", "hsssssssss", "o.."),
-    r("..o", "ssssssssss", "o.."),
-    r("..o", "sssesssess", "o.."),
-    r("..o", "sssesssess", "o.."),
-    r("..o", "sksssmssks", "o.."),
-    r("...o", "ssssssss", "o..."),
+    ".......oo.......",
+    ".....oooooo.....",
+    "...oohhhhhhoo...",
+    "..ohhhhhhhhhho..",
+    ".ohhHHhhhhhhhho.",
+    ".ohHhhhhhhhhhho.",
+    ".ohhhsshhsshhho.",
+    ".ohhsssssssshho.",
+    ".ohssssssssssho.",
+    ".ohsEWssssEWsho.",
+    ".ohsEEssssEEsho.",
+    ".ohsEEssssEEsho.",
+    ".oskkssmmsskkso.",
+    "..osssssssssso..",
+    "...oossssssoo...",
   ];
   const BODY = [
-    r("...o", "cwccccwc", "o..."),
-    r("..o", "ccwccccwcc", "o.."),
-    r(".o", "cccccccccccc", "o."),
-    r(".o", "sccCCCCCCccs", "o."),
-    r("..o", "CCCCCCCCCC", "o.."),
-    r("..o", "pppppppppp", "o.."),
+    "....occcccco....",
+    "...ocwccccwco...",
+    "..osccccccccso..",
+    "...oCCCCCCCCo...",
+    "...oppppppppo...",
   ];
   // แขนชูขึ้น (ตอนดีใจ/กระโดด)
   const BODY_UP = [
-    "so.ocwccccwco.os",
-    r("oco", "ccwccccwcc", "oco"),
-    r(".o", "cccccccccccc", "o."),
-    r(".o", "cccCCCCCCccc", "o."),
-    r("..o", "CCCCCCCCCC", "o.."),
-    r("..o", "pppppppppp", "o.."),
+    ".so.occcccco.os.",
+    "..ococwccwcoco..",
+    "...occcccccco...",
+    "...oCCCCCCCCo...",
+    "...oppppppppo...",
   ];
   const LEGS = {
-    idle: ["...oppo..oppo...", "...obbbo.obbbo.."],
-    w1: ["..oppo....oppo..", ".obbbo....obbbo."],
-    w2: ["....oppppppo....", "....obbbbbbo...."],
+    idle: ["....opo..opo....", "...obbo..obbo..."],
+    w1: ["...opo....opo...", "..obbo....obbo.."],
+    w2: [".....oppppo.....", ".....obbbbo....."],
   };
   const HAT = [
     ".......oooo.....",
@@ -56,7 +58,7 @@
     "...AA......AA...",
     "....A......A....",
   ];
-  const SW = 16, SH = 3 + HEAD.length + BODY.length + 2; // 22
+  const SW = 16, SH = HEAD.length + BODY.length + 2; // 22
 
   function shade(hex, k) {
     const n = parseInt(hex.slice(1), 16);
@@ -64,7 +66,7 @@
     return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
   }
   function palette(color) {
-    return { o: "#2b2a33", h: "#5a3a22", s: "#f6c9a0", k: "#f29a9a", m: "#c85a5a", e: "#2b2a33",
+    return { o: "#3a2e3f", h: "#6b4026", H: "#965f3a", s: "#ffd7b5", k: "#ff9fb0", m: "#c2556b", E: "#2b2a33", e: "#2b2a33",
       c: color, C: shade(color, 0.8), w: "#f0f0f0", p: "#3a4a6b", b: "#fafafa", R: "#de323c", W: "#fafafa", A: "#8a5a32", n: "#e8343f", G: "#2a9d5c", K: "#2b2a33", Y: "#f4c430" };
   }
   const cache = new Map();
@@ -72,22 +74,22 @@
     const outfit = opt.outfit || "";
     const key = [pose, opt.color, opt.hat, opt.blink, opt.up, outfit].join("|");
     if (cache.has(key)) return cache.get(key);
-    const rows = [".".repeat(16), ".".repeat(16), ".".repeat(16), ...HEAD, ...(opt.up ? BODY_UP : BODY), ...LEGS[pose]].map((x) => x.split(""));
-    if (opt.blink) for (let x = 0; x < 16; x++) { if (rows[10][x] === "e") rows[10][x] = "s"; if (rows[11][x] === "e") rows[11][x] = "o"; }
+    const rows = [...HEAD, ...(opt.up ? BODY_UP : BODY), ...LEGS[pose]].map((x) => x.split(""));
+    if (opt.blink) for (let x = 0; x < 16; x++) { if (/[EW]/.test(rows[9][x])) rows[9][x] = "s"; if (/[EW]/.test(rows[10][x])) rows[10][x] = "s"; if (rows[11][x] === "E") rows[11][x] = "o"; }
     const hat = (opt.hat || outfit === "santa") && outfit !== "antlers";
     if (hat) HAT.forEach((hr, y) => hr.split("").forEach((ch, x) => { if (ch !== ".") rows[y][x] = ch; }));
     if (outfit === "antlers") {
       ANTLERS.forEach((ar, y) => ar.split("").forEach((ch, x) => { if (ch !== ".") rows[y][x] = ch; }));
-      rows[12][8] = "n"; // จมูกแดงแบบรูดอล์ฟ (แทนปาก)
+      rows[11][7] = "n"; rows[11][8] = "n"; // จมูกแดงแบบรูดอล์ฟ
     }
     if (outfit === "scarf" || outfit === "santa") {
       const sc = outfit === "santa" ? ["W", "W"] : ["R", "G"];
-      for (let x = 4; x <= 11; x++) rows[14][x] = x % 2 ? sc[0] : sc[1];
-      if (outfit === "scarf") { rows[15][10] = "R"; rows[16][10] = "G"; rows[16][11] = "R"; }
+      for (let x = 5; x <= 10; x++) rows[15][x] = x % 2 ? sc[0] : sc[1];
+      if (outfit === "scarf") { rows[16][9] = "R"; rows[17][9] = "G"; rows[17][10] = "R"; }
     }
     if (outfit === "santa") {
-      for (let y = 15; y <= 18; y++) for (let x = 0; x < 16; x++) if (rows[y][x] === "w") rows[y][x] = "c";
-      for (let x = 3; x <= 12; x++) if (rows[18][x] !== "o" && rows[18][x] !== ".") rows[18][x] = "K";
+      for (let y = 15; y <= 19; y++) for (let x = 0; x < 16; x++) if (rows[y][x] === "w") rows[y][x] = "c";
+      for (let x = 4; x <= 11; x++) if (rows[18][x] !== "o" && rows[18][x] !== ".") rows[18][x] = "K";
       rows[18][7] = "Y"; rows[18][8] = "Y";
     }
     const P = palette(outfit === "santa" ? "#de323c" : opt.color);

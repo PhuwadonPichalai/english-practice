@@ -6,7 +6,9 @@
 // ถ้ายังเป็น null เว็บจะทำงานแบบไม่มีบัญชี (เก็บความคืบหน้าไว้ในเบราว์เซอร์อย่างเดียว)
 window.WU_FIREBASE_CONFIG = {
   apiKey: "AIzaSyDzjIpWMA5RBmWEhxFRfs-jCQ_oKF0yXrk",
-  authDomain: "wordup-english-8cf45.firebaseapp.com",
+  // บน Vercel ใช้โดเมนของเว็บเองเป็น authDomain (vercel.json ส่งต่อ /__/auth ไปที่ Firebase)
+  // เพราะ Safari / iPhone / iPad บล็อกข้อมูลข้ามโดเมน ทำให้ล็อกอิน Google แล้วไม่กลับมาที่เว็บ
+  authDomain: location.hostname === "english-practice-olive.vercel.app" ? location.hostname : "wordup-english-8cf45.firebaseapp.com",
   projectId: "wordup-english-8cf45",
   storageBucket: "wordup-english-8cf45.firebasestorage.app",
   messagingSenderId: "692166747891",

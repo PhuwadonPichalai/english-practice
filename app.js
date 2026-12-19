@@ -612,7 +612,7 @@
   const isXmasSeason = (d = new Date()) => d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6);
   const festiveOn = () => isXmasSeason() && data.settings.festive !== false;
   const XMAS_UNIT = "A2-6";
-  const XMAS_ART = `<svg class="xmas-art" viewBox="0 0 320 190" role="img" aria-label="ต้นคริสต์มาสกับกล่องของขวัญกลางหิมะ">
+  const XMAS_ART = `<svg class="xmas-art" viewBox="0 0 320 190" preserveAspectRatio="xMidYMid slice" role="img" aria-label="ต้นคริสต์มาสกับกล่องของขวัญกลางหิมะ">
     <defs>
       <linearGradient id="xsky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0f2547"/><stop offset="1" stop-color="#23497e"/></linearGradient>
       <linearGradient id="xtree" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3fb36b"/><stop offset="1" stop-color="#1d7a46"/></linearGradient>
@@ -715,22 +715,22 @@
 
   // ================= มีอะไรใหม่ (patch notes) =================
   const PATCHES = [
-    { v: "1.6", date: "19 ธ.ค. 2026", title: "อัปเดตคริสต์มาส", tag: "xmas", items: [
-      ["gift", "บทพิเศษ \"คริสต์มาสและฤดูหนาว\" 20 คำใหม่ อยู่ในระดับ A2 พร้อมคำแปลและประโยคตัวอย่าง"],
-      ["snow", "ธีมคริสต์มาส: หิมะตก ไฟประดับใต้แถบเมนู หมวกซานต้าบนโลโก้ และพลุสีแดง เขียว ทอง ตอนจบรอบ"],
-      ["bell", "เสียงกระดิ่งเลื่อนหิมะเมื่อทำได้ดี"],
-      ["toggle", "ปิดเอฟเฟกต์คริสต์มาสได้ในหน้าบัญชี ส่วนการแสดงผล เปิดอัตโนมัติถึง 6 มกราคม"],
-      ["news", "หน้า \"มีอะไรใหม่\" นี้ จะเด้งขึ้นมาเมื่อมีอัปเดต และเปิดดูย้อนหลังได้ที่ท้ายหน้า"],
+    { v: "1.7", date: "19 ธ.ค. 2026", title: "อัปเดตคริสต์มาส", tag: "xmas", items: [
+      ["player", "ตัวละครของคุณ", "การ์ดตัวละคร pixel art บนสุดของหน้าแรก เดินเล่น กระโดด คุยด้วยได้ แตะพื้นให้เดินไปหา และเลือกสีเสื้อได้"],
+      ["gift", "บทพิเศษคริสต์มาส", "คำใหม่ 20 คำเกี่ยวกับคริสต์มาสและฤดูหนาว อยู่ในระดับ A2 บทที่ 6"],
+      ["snow", "ธีมคริสต์มาส", "หิมะตก ไฟประดับ หมวกซานต้า และพลุสีแดง เขียว ทอง ตอนจบรอบ"],
+      ["bell", "เสียงกระดิ่ง", "เสียงกระดิ่งเลื่อนหิมะเมื่อทำได้ดี"],
+      ["toggle", "ปิดเอฟเฟกต์ได้", "ตั้งค่าได้ในหน้าบัญชี ส่วนการแสดงผล เปิดอัตโนมัติถึง 6 มกราคม"],
     ] },
     { v: "1.5", date: "23 พ.ย. 2026", title: "บทเรียนและเสียงผู้พูด", items: [
-      ["book", "แบ่งคำศัพท์เป็นบทตามหัวข้อ บทละ 20 คำ เลือกฝึกทีละบทได้"],
-      ["voice", "เลือกเสียงและสำเนียงผู้พูดได้ในหน้าตั้งค่า"],
-      ["login", "หน้าเข้าสู่ระบบตอนเปิดเว็บ หรือกดลองใช้ก่อนโดยไม่ต้องสมัคร"],
-      ["sync", "ความคืบหน้า sync ข้ามเครื่องแบบเรียลไทม์"],
+      ["book", "บทเรียน", "แบ่งคำศัพท์เป็นบทตามหัวข้อ บทละ 20 คำ"],
+      ["voice", "เสียงผู้พูด", "เลือกเสียงและสำเนียงได้ในหน้าตั้งค่า"],
+      ["login", "หน้าเข้าสู่ระบบ", "เข้าสู่ระบบ หรือกดลองใช้ก่อนโดยไม่ต้องสมัคร"],
+      ["sync", "Sync ข้ามเครื่อง", "ความคืบหน้าอัปเดตทุกเครื่องแบบเรียลไทม์"],
     ] },
     { v: "1.4", date: "22 พ.ย. 2026", title: "หน้าตาใหม่", items: [
-      ["theme", "ปรับธีมสว่างและมืดใหม่ เปลี่ยนธีมแบบวงกลมขยาย และอนิเมชั่นนุ่มขึ้นทั้งเว็บ"],
-      ["sound", "เสียงเอฟเฟกต์ครบทุกจังหวะ"],
+      ["theme", "ธีมใหม่", "ปรับธีมสว่างและมืด เปลี่ยนธีมแบบวงกลมขยาย อนิเมชั่นนุ่มขึ้น"],
+      ["sound", "เสียงเอฟเฟกต์", "เสียงครบทุกจังหวะ"],
     ] },
   ];
   const PATCH_KEY = "wu-patch-seen";
@@ -746,6 +746,7 @@
     sync: '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>',
     theme: '<circle cx="12" cy="12" r="9"/><path d="M12 3v18a9 9 0 0 0 0-18z" fill="currentColor"/>',
     sound: '<path d="M11 5 6 9H3v6h3l5 4zM15.5 8.5a5 5 0 0 1 0 7"/>',
+    player: '<rect x="7" y="2" width="10" height="9" rx="1"/><path d="M5 22v-6a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v6M10 7h.01M14 7h.01"/>',
   };
   const pic = (k) => `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${PIC[k] || PIC.news}</svg>`;
   function openPatchNotes() {
@@ -770,17 +771,20 @@
     const xmas = cur.tag === "xmas" && isXmasSeason();
     dlg.innerHTML = `
       <div class="sheet-inner">
-        <div class="patch-hero ${xmas ? "is-xmas" : ""}">
+        <header class="patch-hero ${xmas ? "is-xmas" : ""}">
           ${xmas ? XMAS_ART : ""}
+          <div class="ph-text">
+            <span class="ph-chip">มีอะไรใหม่ · เวอร์ชัน ${cur.v}</span>
+            <h2 id="patchTitle">${esc(cur.title)}</h2>
+            <span class="ph-date">${cur.date}</span>
+          </div>
           <button class="back patch-x" id="patchClose" aria-label="ปิด"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg></button>
-        </div>
+        </header>
         <div class="sheet-body patch-body">
-          <p class="patch-ver">เวอร์ชัน ${cur.v} · ${cur.date}</p>
-          <h2 id="patchTitle">${esc(cur.title)}</h2>
-          <ul class="patch-list">${cur.items.map(([k, t]) => `<li><span class="pi">${pic(k)}</span><span>${esc(t)}</span></li>`).join("")}</ul>
+          <ul class="patch-list">${cur.items.map(([k, t, d], i) => `<li style="--i:${i}"><span class="pi pi-${k}">${pic(k)}</span><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join("")}</ul>
           <details class="patch-old"><summary>อัปเดตก่อนหน้า</summary>
-            ${old.map((p) => `<div class="patch-prev"><b>${esc(p.title)}</b><small>เวอร์ชัน ${p.v} · ${p.date}</small>
-              <ul>${p.items.map(([, t]) => `<li>${esc(t)}</li>`).join("")}</ul></div>`).join("")}
+            <ol class="patch-timeline">${old.map((p) => `<li><div class="pt-head"><b>${esc(p.title)}</b><small>v${p.v} · ${p.date}</small></div>
+              <p>${p.items.map(([, t]) => esc(t)).join(" · ")}</p></li>`).join("")}</ol>
           </details>
         </div>
         <div class="sheet-foot">
@@ -855,6 +859,7 @@
   }
 
   function renderPage() {
+    if (player) { player.destroy(); player = null; }
     stopSession();
     document.body.classList.remove("in-session");
     if (needGate()) { renderWelcome(); return; }
@@ -903,6 +908,90 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
   const masteredIn = (id) => poolFor(id).filter((x) => status(x.word) === "mastered").length;
   const levelPct = (id) => Math.round((masteredIn(id) / poolFor(id).length) * 100);
 
+  // ---------------- การ์ดตัวละครผู้เล่น (pixel art) ----------------
+  const AVATAR_COLORS = ["#6cb8ff", "#ef5b5b", "#57c27a", "#a98bff", "#ffa94d", "#4a4f5a"];
+  const levelTitle = (lv) => lv >= 11 ? "ปรมาจารย์ศัพท์" : lv >= 8 ? "ผู้เชี่ยวชาญ" : lv >= 5 ? "นักท่องศัพท์" : lv >= 3 ? "นักเรียนขยัน" : "มือใหม่";
+  let player = null, lastXpSeen = null;
+  const playerName = () => { const C = window.WUCloud; const n = C && C.user && (C.user.name || (C.user.email || "").split("@")[0]); return n || "ผู้เล่น"; };
+  function playerState() {
+    const li = levelInfo(data.xp || 0);
+    const due = dueWords().length, daily = dailyCount(), streak = currentStreak();
+    const w = wordOfDay();
+    const nu = data.settings.level === "ALL" ? null : nextUnit(data.settings.level);
+    const h = new Date().getHours();
+    const hi = h < 11 ? "อรุณสวัสดิ์" : h < 17 ? "สวัสดี" : h < 21 ? "สวัสดีตอนเย็น" : "ดึกแล้วนะ";
+    const m = [];
+    if (due) m.push(`มีคำรอทบทวน ${due} คำ ไปทบทวนกัน!`);
+    m.push(daily >= DAILY_GOAL ? "ครบเป้าวันนี้แล้ว เก่งมาก!" : `วันนี้ทำไป ${daily}/${DAILY_GOAL} ข้อ อีก ${DAILY_GOAL - daily} ข้อครบเป้า`);
+    m.push(`คำวันนี้: ${w.word} แปลว่า ${w.thai}`);
+    m.push(`อีก ${li.need - li.into} XP จะถึง Lv ${li.lv + 1}`);
+    if (streak) m.push(`ฝึกต่อเนื่อง ${streak} วันแล้ว อย่าให้ขาดนะ`);
+    if (nu) m.push(`บทต่อไป: ${nu.title}`);
+    if (festiveOn()) m.push("Merry Christmas! ลองบทคริสต์มาสดูไหม");
+    m.push("Practice makes perfect!", "Let's learn some words!", "แตะพื้นเพื่อให้ฉันเดินไปตรงนั้นได้นะ");
+    return {
+      color: data.settings.avatarColor || AVATAR_COLORS[0],
+      xmas: festiveOn(),
+      dark: document.documentElement.dataset.theme === "dark",
+      messages: m,
+      greeting: `${hi} ${playerName()}! ${due ? `มีคำรอทบทวน ${due} คำ` : daily >= DAILY_GOAL ? "วันนี้ครบเป้าแล้ว" : "มาฝึกศัพท์กัน"}`,
+      wakeLine: "หาวว... ตื่นแล้ว! มาฝึกกันต่อ",
+    };
+  }
+  function playerCard() {
+    const li = levelInfo(data.xp || 0);
+    const color = data.settings.avatarColor || AVATAR_COLORS[0];
+    return `<section class="player-card" aria-label="ตัวละครของคุณ">
+      <div class="pc-stage">
+        <canvas role="img" aria-label="ตัวละครของคุณกำลังเดินเล่น แตะตัวละครเพื่อคุยด้วย หรือแตะพื้นเพื่อให้เดินไป"></canvas>
+        <div class="pc-bubble" role="status" aria-live="polite"></div>
+      </div>
+      <div class="pc-info">
+        <div class="pc-id">
+          <canvas class="pc-face" width="16" height="14" aria-hidden="true"></canvas>
+          <div><b>${esc(playerName())}</b><span>${levelTitle(li.lv)}</span></div>
+        </div>
+        <div class="pc-xp">
+          <div class="pc-xp-top"><span class="pc-lv">Lv ${li.lv}</span><span>${li.into} / ${li.need} XP</span></div>
+          <span class="xpbar big"><span style="width:${(li.into / li.need) * 100}%"></span></span>
+        </div>
+        <div class="pc-color-wrap">
+          <button class="pc-color" id="pcColor" aria-label="เปลี่ยนสีเสื้อตัวละคร" aria-expanded="false" style="--sw:${color}"><span></span></button>
+          <div class="pc-colors" role="group" aria-label="สีเสื้อ">
+            ${AVATAR_COLORS.map((c) => `<button class="${c === color ? "on" : ""}" data-avc="${c}" style="--sw:${c}" aria-label="สี ${c}"></button>`).join("")}
+          </div>
+        </div>
+      </div>
+    </section>`;
+  }
+  function drawFace() {
+    const f = $app.querySelector(".pc-face");
+    if (!f || !window.WUPlayer) return;
+    const spr = window.WUPlayer.sprite("idle", { color: data.settings.avatarColor || AVATAR_COLORS[0], hat: festiveOn(), blink: false, up: false });
+    const g = f.getContext("2d"); g.imageSmoothingEnabled = false;
+    g.clearRect(0, 0, 16, 14); g.drawImage(spr, 0, 0, 16, 14, 0, 0, 16, 14);
+  }
+  function mountPlayer() {
+    const el = $app.querySelector(".player-card");
+    if (!el || !window.WUPlayer) return;
+    player = window.WUPlayer.mount(el, playerState);
+    drawFace();
+    const btn = el.querySelector("#pcColor"), pop = el.querySelector(".pc-colors");
+    btn.addEventListener("click", () => { const open = !pop.classList.contains("open"); pop.classList.toggle("open", open); btn.setAttribute("aria-expanded", open); });
+    el.querySelectorAll("[data-avc]").forEach((b) => b.addEventListener("click", () => {
+      data.settings.avatarColor = b.dataset.avc; persist();
+      el.querySelectorAll("[data-avc]").forEach((x) => x.classList.toggle("on", x === b));
+      btn.style.setProperty("--sw", b.dataset.avc);
+      pop.classList.remove("open"); btn.setAttribute("aria-expanded", "false");
+      player.refresh(); drawFace(); player.celebrate(); player.say("เสื้อใหม่ สวยไหม?");
+    }));
+    el._onPoke = () => sfx.select();
+    // กลับมาหน้าแรกหลังเล่นได้ XP: ตัวละครดีใจ
+    const xp = data.xp || 0;
+    if (lastXpSeen != null && xp > lastXpSeen) setTimeout(() => { player.celebrate(); player.say(`เย้! ได้ +${xp - lastXpSeen} XP`); }, 700);
+    lastXpSeen = xp;
+  }
+
   function todayPanel() {
     const streak = currentStreak();
     const daily = dailyCount();
@@ -919,7 +1008,6 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
           </svg>
           <div><b>${Math.min(daily, DAILY_GOAL)} / ${DAILY_GOAL}</b><span>${daily >= DAILY_GOAL ? "ครบเป้าวันนี้แล้ว" : "เป้าหมายวันนี้ (ข้อ)"}</span></div>
         </div>
-        <div class="today-item"><b>Lv ${li.lv}</b><span>${li.into} / ${li.need} XP</span><span class="xpbar big"><span style="width:${(li.into / li.need) * 100}%"></span></span></div>
         <div class="today-item"><b>${streak} <small>วัน</small></b><span>ฝึกต่อเนื่อง</span></div>
         <div class="today-item"><b>${learnedCount()} <small>/ ${ALL_WORDS.length}</small></b><span>คำที่เรียนแล้ว</span></div>
       </section>`;
@@ -962,6 +1050,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     const speedBest = data.best[level + ":speed"];
 
     $app.innerHTML = `
+      ${playerCard()}
       <h1 class="page-title">${title}</h1>
       <p class="page-sub">${first ? "เริ่มจาก \"เรียนคำใหม่\" วันละ 5 คำ แล้วกลับมาทบทวนตามที่ระบบนัด จะจำศัพท์ได้นานขึ้นมาก" : "ทำให้ครบเป้าวันละ " + DAILY_GOAL + " ข้อ เพื่อรักษาสถิติฝึกต่อเนื่อง"}</p>
       ${xmasBanner()}
@@ -999,6 +1088,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
     $app.querySelectorAll("[data-go]").forEach((b) => b.addEventListener("click", () => go(b.dataset.go)));
     bindStudy();
     bindXmasBanner();
+    mountPlayer();
     $app.querySelector("#startBtn").addEventListener("click", () => openSetup());
     $app.querySelector("#quickSpeed").addEventListener("click", () => openSetup({ mode: "speed" }));
     const cont = $app.querySelector("#continue");
@@ -1278,6 +1368,7 @@ const BOOK = '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke
   // ---------------- session ----------------
 
   function startSession(mode) {
+    if (player) { player.destroy(); player = null; }
     stopSession();
     document.body.classList.add("in-session");
     if (!["speed", "learn", "review"].includes(mode)) { data.settings.lastMode = mode; persist(); }
